@@ -1,8 +1,3 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ESPER 操作マニュアル</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,9 +94,6 @@ td code { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 html { scroll-behavior: smooth; }
 </style>
-<style>body{margin:0;font-size:14px}img{max-width:100%}</style>
-</head>
-<body>
 
 <div class="wrap">
 <nav class="toc" aria-label="目次">
@@ -122,7 +114,8 @@ html { scroll-behavior: smooth; }
     <li><a href="#batch">11 一括解析</a></li>
     <li><a href="#snap">12 スナップショット</a></li>
     <li><a href="#auto">13 全自動解析と解析動画</a></li>
-    <li><a href="#rel">14 0次光と1次光の直径</a></li>
+    <li><a href="#outputs">13+ 追加出力（esper_all・トラックシート・タンブリング・動画）</a></li>
+    <li><a href="#rel">14 0次光と1次光の直径</a></li><li><a href="#size">15 サイズの決め方</a></li>
     <li><a href="#cli">コマンドライン</a></li>
     <li><a href="#calib">同梱データ</a></li>
     <li><a href="#out">出力ファイル</a></li>
@@ -133,22 +126,22 @@ html { scroll-behavior: smooth; }
 <main>
 <p style="margin:0 0 18px"><img src="img/logo.png" alt="ESPER エスパー — Ejecta Spectro-Photometry analyzER" style="width:100%;max-width:820px;border:0;border-radius:6px"></p>
 <h1>エスパー ESPER 操作マニュアル</h1>
-<p class="sub">ESPER（Ejecta Spectro-Photometry analyzER）v3.2.0 ・ JAXA/ISAS 二段式軽ガス銃の衝突実験で撮影した Phantom v2512 の分光動画（0次光＋1次分光像、48,000 fps）から、イジェクタの並進速度・自転周期・灰色体温度・サイズを求めるソフトの使い方。例は 2407 shot2（A5083 板、SUS304 φ2 mm、約 7 km/s）。</p>
+<p class="sub">ESPER（Ejecta Spectro-Photometry analyzER）v3.7.0 ・ JAXA/ISAS 二段式軽ガス銃の衝突実験で撮影した Phantom v2512 の分光動画（0次光＋1次分光像、48,000 fps）から、イジェクタの並進速度・自転周期・灰色体温度・サイズを求めるソフトの使い方。例は 2407 shot2（A5083 板、SUS304 φ2 mm、約 7 km/s）。</p>
 
-<p class="pdf-link">印刷・配布用：<a href="MANUAL.pdf">PDF 版（A4、21 ページ）</a></p>
+<p class="pdf-link">印刷・配布用：<a href="MANUAL.pdf">PDF 版（A4、30 ページ）</a></p>
 
 <h2 id="video"><span class="no">VIDEO</span>動画マニュアル</h2>
-<p>インストールから画面の操作までを、音声と字幕つきで順に説明しています（6 分 12 秒）。下の各節は、動画と同じ順番です。</p>
+<p>インストールから画面の操作までを、音声と字幕つきで順に説明しています（8 分 0 秒）。下の各節は、動画と同じ順番です。</p>
 <video controls preload="metadata" poster="video/poster.png" src="video/esper_manual_720p.mp4"></video>
 <figure class="print-only"><img src="video/poster.png" alt="動画マニュアルの最初の画面"><figcaption>動画マニュアル：アプリに同梱の <code>docs/manual/video/esper_manual_720p.mp4</code>、または https://github.com/nu-sx/ESPER で見られます。</figcaption></figure>
-<p class="sub"><a href="video/esper_manual.mp4">1080p 版</a>・<a href="video/esper_manual.srt">字幕（srt）</a></p>
+<p class="sub">1080p 版：<code>docs/manual/video/esper_manual.mp4</code>、字幕：<code>video/esper_manual.srt</code></p>
 
 <h2 id="setup"><span class="no">START</span>インストールと起動</h2>
 <h3>アプリ（macOS・Windows）</h3>
 <div class="tbl"><table>
 <tr><th>OS</th><th>ファイル</th><th>入れ方</th></tr>
-<tr><td>macOS</td><td><code>ESPER-3.2.0-mac-arm64.dmg</code>（Apple シリコン）<br><code>ESPER-3.2.0-mac-x86_64.dmg</code>（Intel）</td><td>dmg を開いて ESPER.app を「アプリケーション」へ。初回は右クリック →「開く」（署名なしのため）</td></tr>
-<tr><td>Windows</td><td><code>ESPER-3.2.0-windows-setup.exe</code><br><code>ESPER-3.2.0-windows.zip</code></td><td>インストーラを実行（zip なら展開して <code>ESPER.exe</code>）。「PC が保護されました」が出たら「詳細情報」→「実行」</td></tr>
+<tr><td>macOS</td><td><code>ESPER-3.7.0-mac-arm64.dmg</code>（Apple シリコン）<br><code>ESPER-3.7.0-mac-x86_64.dmg</code>（Intel）</td><td>dmg を開いて ESPER.app を「アプリケーション」へ。初回は右クリック →「開く」（署名なしのため）</td></tr>
+<tr><td>Windows</td><td><code>ESPER-3.2.1-windows-setup.exe</code><br><code>ESPER-3.2.1-windows.zip</code></td><td>インストーラを実行（zip なら展開して <code>ESPER.exe</code>）。「PC が保護されました」が出たら「詳細情報」→「実行」</td></tr>
 </table></div>
 <p>アプリには、実験ログ（<code>JAXA衝突実験Log.xlsx</code>）、全実験の感度曲線（<code>response/</code>）、波長較正・絶対較正と実験カタログ（<code>calib/</code>）、このマニュアルが入っています。実験データ（cine）は入っていません。起動後、設定タブの <span class="btn">データフォルダ…</span> で、年月ごとのフォルダ（<code>202510/</code> など）がある場所を選んでください（例：<code>/xxx/JAXA_impact</code>。次回以降も記憶します）。メニュー「ヘルプ」から、このマニュアルとバージョン情報を開けます。</p>
 <p>データフォルダは、アプリと同じ場所に <code>data</code> という名前で置くこともできます。データが別のディスクにあるときは、シンボリックリンクにします（macOS のターミナルで、アプリのある場所で実行）：</p>
@@ -181,6 +174,23 @@ html { scroll-behavior: smooth; }
 <h2 id="settings"><span class="no">02</span>設定の確認と変更</h2>
 <p>値は設定タブで確認でき、変えるとすぐに表示と解析に反映されます。カタログにない動画は <span class="btn">動画を開く…</span> で開き、<span class="btn">設定を読込…</span>（JSON）と <span class="btn">波長較正JSONを読込…</span> で設定します。</p>
 <figure><img src="img/04_settings.png" alt="設定タブの下半分" loading="lazy"><figcaption>感度曲線・絶対較正のファイル、F 値、1次光の向き（down / up / left / right）。2203・2307 は left、2208 は up。</figcaption></figure>
+<p>v3.3・v3.5 で加わった主な設定です（画像は v3.2 のもので、この項目はまだ写っていません）。v3.3 の項目は、既定ではこれまでと同じ動作です。</p>
+<div class="tbl"><table>
+<tr><th>設定（設定タブの表示）</th><th>既定</th><th>内容</th></tr>
+<tr><td>黒体フィット波長下限・上限</td><td>480・900 nm</td><td>灰色体を当てはめる波長範囲（v3.5.0 で 780 → 900 nm。下の「注意点」）</td></tr>
+<tr><td>0次光領域を決める波長 <code>zeroth_lam_nm</code></td><td>780 nm</td><td>1次光がこの波長までフレームに入る範囲を 0次光の検出領域にする（0 = フィット上限）。900 nm まで当てはめても検出領域は v3.3 と同じ</td></tr>
+<tr><td>1次光の抽出の長波長端 <code>extract_lam_max_nm</code></td><td>0</td><td>0 なら 800 nm とフィット上限の大きい方まで取り出す</td></tr>
+<tr><td>0次光の測光 <code>phot_mode</code></td><td>box</td><td>d0 に使う 0次光の光量：box（箱の和）か psf（楕円のモファット関数を当てはめ、飽和した画素を除き、近くの粒子と横切る 1次光も同時に当てはめる）。下の「サイズの決め方」</td></tr>
+<tr><td>0次光の開口 <code>ap_mode</code></td><td>adaptive</td><td>v3.6.0：トラックごとに、v3.5 の円形開口・円（最小の円形開口の 1.2 倍）・楕円（像の向きに合わせ、最小の 1.5 倍）の 3 通りで光度曲線を作り、周期のピークの S/N がいちばん高いものを使う。隣の粒子の画素は除く。moment で v3.5 と同じ</td></tr>
+<tr><td>d0 の光量 <code>d0_flux</code></td><td>aperture</td><td>v3.7.0：d0 の光量 C0 に、光度曲線の開口測光の値（<code>ap_mode</code> で選んだ開口）を使う。box で v3.6 までと同じ 25×25 画素の箱</td></tr>
+<tr><td>背景から他の粒子を除く <code>bg_mask</code></td><td>オン</td><td>v3.6.0：背景の環（光度曲線と d0 の箱の周り）から、隣の粒子の画素を除く</td></tr>
+<tr><td>光度曲線 <code>lc_mode</code></td><td>aperture</td><td>aperture（円形開口）か psf（トラックごとに形と位置を固定して振幅だけ当てはめる）</td></tr>
+<tr><td>0次光の重なりの分離 <code>deblend_0th</code></td><td>オフ</td><td>psf のとき、近くの 0次光を捨てずに同時に当てはめる</td></tr>
+<tr><td>1次光の重なりの分離 <code>deblend_1st</code></td><td>オフ</td><td>帯が重なったフレームも、相手の帯を同時に当てはめて使う（x のずれが帯の幅の 2 倍以上のとき）</td></tr>
+<tr><td>くっついた像の分割 <code>det_deblend</code></td><td>オフ</td><td>1 つの塊に明るい点が 2 つ以上あれば別の粒子にする</td></tr>
+<tr><td>PSF による位置 <code>det_psf_centroid</code></td><td>オフ</td><td>検出位置を PSF の当てはめで求める（遅い）</td></tr>
+<tr><td>追跡の対応付け <code>link_mode</code></td><td>greedy</td><td>greedy（明るい順）か hungarian（フレームごとに全体で最適な組み合わせ）</td></tr>
+</table></div>
 
 <h2 id="view"><span class="no">03</span>再生と表示</h2>
 <p>スライダーや ▶ でフレームを送ります。上の点が 0次光（破片そのもの）、その下に縦に伸びる帯が 1次の分光像です。暗い破片が見えにくいときは、スライダー右の「表示上限」を下げます（解析には影響しません）。</p>
@@ -204,14 +214,41 @@ html { scroll-behavior: smooth; }
 <h2 id="lc"><span class="no">07</span>光度曲線と自転周期</h2>
 <p>光度曲線タブの <span class="btn">光度曲線を解析</span> で、開口測光の光度曲線、パワースペクトル、並進速度、自転周期を求めます。自転周期は「1 回転で明るさが 2 回変わる」と仮定し、変動周期の 2 倍としています。</p>
 <figure><img src="img/09_lightcurve.png" alt="光度曲線とパワースペクトル" loading="lazy"><figcaption>この破片は 1,686 Hz の変動 → 自転周期 1.19 ms、並進速度 18 m/s。</figcaption></figure>
+<h3 id="aperture">0次光の開口の決め方（v3.6.0、<code>ap_mode</code> = adaptive）</h3>
+<p>光度曲線（自転周期）の開口は、トラックごとに 3 通りの開口で光度曲線を作り、周期のピークの S/N がいちばん高いものを採ります。v3.7.0 からは、d0（サイズ）の光量 C0 にもこの開口の測光値を使います（<a href="#size">15 サイズの決め方</a>、<code>d0_flux</code> = aperture）。</p>
+<p><b>1. 測る位置</b>：トラックの最初の検出から最後の検出までの全フレームで測ります。検出のないフレームの位置は、前後の検出から直線で補間します。各フレームで、粒子を中心に半径 <code>ap_cog_rmax</code> + 25 px（33 px）を切り出します。</p>
+<p><b>2. 自分の像と隣の粒子を分ける</b></p>
+<ul>
+  <li>背景（中心から 3 px より外の画素の中央値）より 3σ（MAD から求めた σ）以上明るい画素を選び、少しぼかした画像の上で、各画素を最も急に明るくなる方向にたどって、行き着いた山ごとに分けます（簡単な分水嶺法）。</li>
+  <li>中心以外の山のうち、高さが 8σ 以上で、中心とのあいだの谷が max(5σ, 山の高さの 20 %) より深いものを<b>別の粒子</b>とします。</li>
+  <li>それより弱い山（5σ 以上かつ中心の高さの 10 % 以上、中心から 2 px より遠く、谷が max(3σ, 高さの 10 %) より深いもの）は、<b>混ざり込んだ隣の粒子</b>として数えます。流れて伸びた像のさざ波には谷がないので数えません。</li>
+  <li>自分の像と他の粒子の領域は、それぞれ 1 px 広げます。</li>
+</ul>
+<p><b>3. 背景</b>：自分の像の外側の輪の中央値です。<code>bg_mask</code> がオン（既定）のときは、輪から他の粒子の画素と、3σ のクリッピングで外れた明るい画素（1 px 広げる）を除きます。</p>
+<p><b>4. 3 つの候補</b></p>
+<div class="tbl"><table>
+<tr><th>候補</th><th>形と大きさ</th><th>フレームごと</th></tr>
+<tr><td>v35（v3.5 と同じ）</td><td>円。半径 = <code>ap_k</code>（1.5）× 明るさで重みをつけた RMS 半径（2〜10 px）。背景は半径 +3〜+7 px の輪で、他の粒子は除かない</td><td>変わる</td></tr>
+<tr><td>circle</td><td>円。半径 = 1.2 × 最小の円形開口の中央値（隣の粒子が混ざっていないフレームから。全フレームで混ざっているときは全フレームから）。他の粒子と混ざり込んだ山の画素は使わない</td><td>トラックで同じ</td></tr>
+<tr><td>ellipse</td><td>像の向きと縦横比に合わせた楕円（ピークの 20 % より明るい芯の二次モーメントから）。大きさ = <code>ap_scale</code>（1.5）× 最小の楕円開口。他の粒子の画素は使わない</td><td>変わる</td></tr>
+</table></div>
+<p><b>最小の開口</b>：半径を 0.5 px 刻みで大きくしながら光量を足し、基準の半径の中の光量の <code>ap_cog_frac</code>（90 %）に初めて届く半径です。基準の半径は、円では max(<code>ap_cog_rmax</code> = 8 px, 像の広がり + 2 px)、楕円では max(8 px, 芯の広がりの 2 倍 + 3 px) です。楕円で芯を基準にするのは、3σ の領域に暗い隣の粒子がつながっていても開口が大きくなりすぎないようにするためです。</p>
+<p><b>5. 選び方</b>：3 つの候補でトラック全体の光度曲線を作り、パワースペクトル（周期を求めるもの）のピークの S/N を比べて、いちばん高いものを使います（同じなら v35）。v3.5 の開口も候補なので、どのトラックも v3.5 より S/N が下がりません。全ショットの再解析では、周期の S/N が中央値で 1.34 倍になり、自転を採用したトラックが 772 本から 1,005 本に増えました。</p>
+<ul>
+  <li>近くに粒子が多いトラックでは、開口に隣の粒子が入りにくい v35 や circle が選ばれやすく、流れて伸びた像では ellipse が選ばれやすくなります。</li>
+  <li>この選択はトラック全体を測るとき（一括解析・光度曲線の解析）だけ働きます。1 フレームだけを測るときは楕円の開口を使うので、値が一括解析の光度曲線と一致しないことがあります。</li>
+  <li>選ばれた開口は出力の CSV には書かれません。解析側の <code>d1_direct_videos.py</code> は同じ計算をやり直して開口を動画に描き、ESPER の光度曲線と一致することを確かめています。</li>
+  <li><code>ap_mode</code> = moment で v3.5 と同じ開口になります（cog・ellipse は試験用で、その 1 種類だけを使います）。</li>
+</ul>
+
 
 <h2 id="spec"><span class="no">08</span>スペクトル</h2>
-<p>スペクトルタブには、選択トラックの今のフレームの 1次光スペクトルと灰色体フィットが出ます。灰＝生の値、白＝感度曲線で割った値、緑破線＝感度曲線、赤＝フィット、青破線＝フィット範囲（480–780 nm）。</p>
-<figure><img src="img/10_spectrum.png" alt="1次光スペクトルと灰色体フィット" loading="lazy"><figcaption>周りの光源と重ならないフレーム（1次 S/N 最大）。T = 1,905 ± 233 K。</figcaption></figure>
+<p>スペクトルタブには、選択トラックの今のフレームの 1次光スペクトルと灰色体フィットが出ます。灰＝生の値、白＝感度曲線で割った値、緑破線＝感度曲線、赤＝フィット、青破線＝フィット範囲（480–900 nm。v3.3 までは 480–780 nm）。感度曲線は 2次光を補正したもの（v3.5.0）。</p>
+<figure><img src="img/10_spectrum.png" alt="1次光スペクトルと灰色体フィット" loading="lazy"><figcaption>周りの光源と重ならないフレーム（1次 S/N 最大）。T = 1,272 ± 50 K。</figcaption></figure>
 
 <h2 id="temp"><span class="no">09</span>温度の時間変化</h2>
 <p><span class="btn">温度時系列 T(t) を計算</span> で、トラックの全フレームで灰色体をフィットします。一括解析と同じ選別（1次光の帯に他の光源が重なる「混雑」、飽和、1次 S/N）を通ったフレームを赤、外れたフレームを灰で描きます。</p>
-<figure><img src="img/11_temperature.png" alt="温度の時間変化" loading="lazy"><figcaption>灰の点（混雑したフレーム）は 2,500–4,000 K に偏る。選別後の中央値は 1,335 K。</figcaption></figure>
+<figure><img src="img/11_temperature.png" alt="温度の時間変化" loading="lazy"><figcaption>灰の点（混雑したフレーム、608 枚）は高温側に偏る。選別を通った 47 フレーム（赤）の中央値は 1,227 K。</figcaption></figure>
 
 <h2 id="sd"><span class="no">10</span>サイズ分布</h2>
 <p>サイズ分布タブで、チェックした全トラックの測光サイズから累積分布 N(&gt;d) を作り、べき指数 q をフィットします。フィット範囲は自動で選ばれます。</p>
@@ -228,12 +265,37 @@ html { scroll-behavior: smooth; }
   <span style="--c:#eb3c3c">赤＝温度あり</span><span style="--c:#3cc85a">緑＝自転を採用</span><span style="--c:#50c8e6">水色＝その他</span><span style="--c:#8c8c8c">灰＝静止光源</span>
 </div>
 <figure><img src="img/16_snap_overview.png" alt="解析した粒子の全体図" loading="lazy"><figcaption><code>overview.png</code>：解析範囲の最大値合成に、全粒子の軌跡と番号。</figcaption></figure>
-<figure><img src="img/17_snap_spectrum.png" alt="粒子ごとのスペクトルのスナップショット" loading="lazy"><figcaption><code>spec_&lt;番号&gt;.png</code>：使ったフレームの 0次光（赤）、1次光 400–1000 nm（青破線）とフィット範囲 480–780 nm（黄）、スペクトル（黒＝取り出した 400–800 nm、灰＝1000 nm まで）と灰色体フィット（赤実線、感度を掛けて生のカウントに戻したもの）。赤破線は同じモデルをフィット範囲の外へ延ばしたもので、800–1000 nm の実測と合えば、波長較正とモデルが近赤外でも合っていることがわかる。</figcaption></figure>
+<figure><img src="img/17_snap_spectrum.png" alt="粒子ごとのスペクトルのスナップショット" loading="lazy"><figcaption><code>spec_&lt;番号&gt;.png</code>：使ったフレームの 0次光（赤）、1次光 400–1000 nm（青破線）とフィット範囲 480–900 nm（黄。v3.3 までの画像は 480–780 nm）、スペクトル（黒＝取り出した 400–800 nm、灰＝1000 nm まで）と灰色体フィット（赤実線、感度を掛けて生のカウントに戻したもの）。赤破線は同じモデルをフィット範囲の外へ延ばしたもので、800–1000 nm の実測と合えば、波長較正とモデルが近赤外でも合っていることがわかる。</figcaption></figure>
 
 <h2 id="auto"><span class="no">13</span>全自動解析と解析動画</h2>
 <p><span class="btn">全自動解析…</span> は、衝突フレームの検出、検出と追跡、一括解析、0次光の直径の較正、スナップショット、ファイルの書き出しまでを一度に行います（コマンドラインで <code>--headless</code> を付けて実行したときと同じ処理）。選んだショットがトリアージの<b>ランク A</b> のときは、解析動画 <code>&lt;名前&gt;_analysis.mp4</code> も保存します。</p>
 <figure><img src="img/15_auto.png" alt="全自動解析の後の画面" loading="lazy"></figure>
-<figure><img src="img/18_analysis_video.png" alt="解析動画の 1 フレーム" loading="lazy"><figcaption>解析動画（2510 shot5）：粒子の位置・軌跡・番号（赤＝温度あり、緑＝自転を採用、水色＝その他）。温度を求めた粒子には 1次光全体（400–1000 nm、青の細枠）を描き、温度フィットに使ったフレームでは、フィット範囲（480–780 nm、黄色の太枠）と、そのフレームの温度を描く。1,500 K 前後の粒子の光は 650–1000 nm（ピーク 820–860 nm）に集まるので、明るい筋は黄色の枠より下に見える。</figcaption></figure>
+<figure><img src="img/18_analysis_video.png" alt="解析動画の 1 フレーム" loading="lazy"><figcaption>解析動画（2510 shot5）：粒子の位置・軌跡・番号（赤＝温度あり、緑＝自転を採用、水色＝その他）。温度を求めた粒子には 1次光全体（400–1000 nm、青の細枠）を描き、温度フィットに使ったフレームでは、フィット範囲（480–900 nm、黄色の太枠。v3.3 までは 480–780 nm）と、そのフレームの温度を描く。1,500 K 前後の粒子の光は 650–1000 nm（ピーク 820–860 nm）に集まるので、明るい筋は黄色の枠より下に見える。</figcaption></figure>
+<figure><img src="img/20_d1_tracking.png" alt="1次光で直径を測った破片のトラッキング動画" loading="lazy"><figcaption>トラッキング動画（解析側のスクリプト <code>d1_direct_videos.py</code>、例 2510 shot10 track 9、玄武岩）：1次光のスペクトルから直径 d1 を直接求めた破片ごとに作る。アプリでは追加出力 (4) で、自転を採用した全トラックの動画を 1 本にまとめて作れる。左＝画面全体と軌跡（緑）、中央＝拡大した 0次光と、光度曲線に実際に使った開口（赤。v3.6 の 3 候補から選ばれた円または楕円）、青＝1次光 400–1000 nm、黄＝温度を求めたフレームの 480–900 nm、右上＝光度曲線と今のフレーム（赤線）、右下＝温度に使ったフレームの 1次光の和（灰）と灰色体の当てはめ（赤）、今のフレームの 1次光（青）。</figcaption></figure>
+
+<h3 id="outputs">追加出力（v3.7.0）：esper_all 形式・トラックシート・タンブリング・トラッキング動画</h3>
+<p><b>一括解析</b>タブの「追加出力」で、全自動解析のときに書き出すものを選びます。一括解析（選択トラック）の後なら <span class="btn">追加出力を保存…</span> で同じものを書き出せます。計測の方法と数値は変わりません。</p>
+<figure><img src="img/21_outputs.png" alt="一括解析タブの追加出力" loading="lazy"><figcaption>一括解析タブの「追加出力」。ショットをカタログから選んでいないときは、ターゲットの種類（al・basalt・ice）を選ぶ。</figcaption></figure>
+<div class="tbl"><table>
+<tr><th>出力</th><th>中身</th></tr>
+<tr><td>(1) esper_all 形式</td><td>選んだフォルダの下の <code>Al/</code>・<code>basalt/</code>・<code>quartz/</code>・<code>FJS-1g/</code> にショットごとのフォルダを作って保存し、全ショットの結果を 1 つにした <code>esper_all_tracks.csv</code> を更新する。泥氷（ice）は、2025 年 7 月まで（名前の年月 &lt; 2508）を石英砂 quartz、2508 以降を FJS-1g とする</td></tr>
+<tr><td>(2) トラックシート</td><td>自転周期を採用したトラックごとの 1 枚図 <code>&lt;名前&gt;_track_sheets/&lt;名前&gt;_t&lt;番号&gt;.png</code> と、全部をまとめた <code>&lt;名前&gt;_track_sheets.pdf</code></td></tr>
+<tr><td>(3) タンブリング</td><td><code>&lt;名前&gt;_tumbling.csv</code>（トラックごとの f₁・f₂・周波数比・判定）と <code>&lt;名前&gt;_tumbling.png</code></td></tr>
+<tr><td>(4) トラッキング動画</td><td><code>all_tracks_&lt;日付&gt;_&lt;ショット番号&gt;.mp4</code>（例 <code>all_tracks_20251024_shot10.mp4</code>）。自転を採用したトラックごとに、タイトルと追跡の動画を続けたもの</td></tr>
+</table></div>
+<figure><img src="img/22_track_sheet.png" alt="トラックシート" loading="lazy"><figcaption>トラックシート（例 2407 shot2 track 31、Al）。左上＝0次光と光度曲線に使った開口（赤）、左下＝開口の半径と背景、中央＝トラッキング全体（追跡したフレームの最大値合成、マゼンタ＝軌跡、○ 始点 □ 終点、青＝1次光 400–1000 nm、黄＝温度の当てはめ範囲 480–900 nm）、右上＝光度曲線、右下＝温度に使ったフレームの 1次光の和と灰色体の当てはめ、パワースペクトル（青破線＝最大ピーク f₁、赤破線＝第 2 ピーク f₂、枠内に周波数・周期とタンブリングの判定）。</figcaption></figure>
+<p><b>タンブリングの判定</b>：ESPER は、パワースペクトルの第 2 ピーク f₂ が最大ピーク f₁ の整数倍・整数分の 1 から 8% 以上離れ、強さが 0.1 倍以上あると「tumbling」とします。ただし、周波数の分解能（1 ÷ 追跡時間）が粗いと、整数倍のピークでもこの条件を満たすことがあります。そこで追加出力では、次のように分けます。</p>
+<div class="tbl"><table>
+<tr><th>判定</th><th>条件</th></tr>
+<tr><td>単純回転（clear）</td><td>ESPER の判定が clear</td></tr>
+<tr><td>タンブリング</td><td>f₂ が f₁ と通約できない（下のどれにも当たらない）。f₁ ± f₂ などの組合せ周波数にもピークがあれば、主軸のまわりでない回転の強い証拠</td></tr>
+<tr><td>タンブリング?（有理数比）</td><td>f₂/f₁ が 2/3・3/2・3/4・4/3（分解能の範囲で）。共通の基本周波数の高調波で、形の複雑な破片の単純回転でも出る</td></tr>
+<tr><td>タンブリング?（遅い変化）</td><td>f₂ が追跡中に 3 周期未満。明るさのゆっくりした変化と区別できない</td></tr>
+<tr><td>タンブリング?（高調波）</td><td>分解能の範囲で f₁ の整数倍・整数分の 1（多くは f₁/2 ＝ 本当の自転周波数）</td></tr>
+<tr><td>判定不能</td><td>ピークの S/N が低い（cls_snr_peak 未満）</td></tr>
+</table></div>
+<figure><img src="img/23_tumbling.png" alt="タンブリングの図" loading="lazy"><figcaption><code>&lt;名前&gt;_tumbling.png</code>：a 判定の内訳、b 周波数比 f₂/f₁ の分布、c 第 2 ピークの周期数と強さ、下段＝例のパワースペクトル。</figcaption></figure>
+<figure><img src="img/24_all_tracks.png" alt="トラッキング動画" loading="lazy"><figcaption>トラッキング動画 <code>all_tracks_&lt;日付&gt;_&lt;ショット番号&gt;.mp4</code> の 1 フレーム。左＝画面全体と軌跡（マゼンタ）、中央＝拡大した 0次光と開口（赤）、右上＝光度曲線と今の時刻、右下＝1次光の和と灰色体、今のフレームの 1次光（青）。</figcaption></figure>
 
 <h2 id="rel"><span class="no">14</span>0次光と1次光の直径の関係</h2>
 <p>1次光の直径 d1（スペクトルと温度から）は、温度フィットが通った粒子にしか出ません。そこでショットごとに、0次光の直径 d0（または 0次光の光量 C0）と d1 の関係を次の 4 通りで当てはめ、相関係数 r（対数で）が最も高いものを採用します。この関係で、すべての粒子の直径 <code>d_cal_mm</code> を 0次光から計算します。</p>
@@ -245,7 +307,72 @@ html { scroll-behavior: smooth; }
 <tr><td>光量のべき</td><td><code>d1 = a·C0^b</code></td><td>温度を使わない</td></tr>
 </table></div>
 <p>粒子が 5 個未満のショットには関係式を作りません（全ショットの集計では、同じターゲット材のショットをまとめた関係を使います）。</p>
-<figure><img src="img/19_size_relation.png" alt="0次光と1次光の直径の関係" loading="lazy"><figcaption><code>&lt;名前&gt;_size_relation.png</code>（2510 shot5、5 粒子）：左が d0 との関係、右が光量 C0 との関係。太線が採用した式（一次式、r = 0.926）。</figcaption></figure>
+<figure><img src="img/19_size_relation.png" alt="0次光と1次光の直径の関係" loading="lazy"><figcaption><code>&lt;名前&gt;_size_relation.png</code>（2510 shot5、11 粒子）：左が d0 との関係、右が光量 C0 との関係。太線が採用した式（比例 d1 = k·d0、r = 0.961）。</figcaption></figure>
+
+<h2 id="size"><span class="no">15</span>サイズの決め方</h2>
+<p>ESPER は破片の大きさを 4 通りで出します。どれも「同じ見かけの断面積を持つ球の直径」で、熱放射の明るさから求めます（像の広がりから測るのではありません）。</p>
+<div class="tbl"><table>
+<tr><th>列（tracks.csv）</th><th>名前</th><th>何から</th><th>使う較正</th></tr>
+<tr><td><code>d_phot_abs_mm</code></td><td>0次光の絶対直径 d0</td><td>0次光の光量 C0 と温度 T</td><td>絶対較正 K(λ)、0次光/1次光の比 ρ01</td></tr>
+<tr><td><code>d_spec_abs_mm</code></td><td>1次光の絶対直径 d1</td><td>1次光のスペクトルと温度 T</td><td>絶対較正 K(λ)</td></tr>
+<tr><td><code>d_cal_mm</code></td><td>較正した直径</td><td>0次光（d0 または C0）とショットごとの d0–d1 の関係（14 節）</td><td>同上</td></tr>
+<tr><td><code>d_photo_m</code></td><td>相対的な測光サイズ</td><td>光度曲線の明るさ</td><td>なし（相対値。サイズ分布タブで使う）</td></tr>
+</table></div>
+
+<h3>1. 温度 T</h3>
+<p>絶対直径には、そのトラックの温度 <code>T_abs_K</code> を使います（列 <code>T_src</code>）。</p>
+<ul>
+  <li><b>spec</b>：灰色体の当てはめ（480–900 nm）で誤差が 10% 未満のフレームの温度の中央値。</li>
+  <li><b>spec_loose</b>：それがないとき、当てはめが 2 フレーム以上あり、誤差の中央値が 20% 未満なら、その中央値。</li>
+  <li><b>assumed</b>：どちらもないとき、または温度が 1,100–3,000 K の外のとき、ターゲットの材料ごとの仮定温度（Al 1,330 K、玄武岩 1,410 K、泥氷 1,590 K。v3.5.0。温度が決まった粒子の温度の中央値。v3.3 までは 2,000 K）。</li>
+</ul>
+<p>当てはめに使うのは、1次光の帯に他の光源が重ならず、飽和しておらず、1次光の S/N が 10 以上のフレーム（S/N の高い順に最大 10 フレーム）です。</p>
+
+<h3>2. 0次光の絶対直径 d0</h3>
+<p><b>光量 C0</b>（v3.7.0、<code>d0_flux</code> = aperture）：光度曲線の開口測光の値（<a href="#aperture">7 の 0次光の開口の決め方</a>で選んだ開口、背景は輪の中央値、隣の粒子の画素は除く）を使います。使うフレームは、これまでと同じく、近くに別の 0次光がない検出のフレームです。飽和の判定は 0次光の像（25×25 画素の箱の最大値）で行います。</p>
+<p><b>開口の補正</b>：開口は像の中心部だけを測るので（基準の半径内の光量の 90 % に届く最小の開口の 1.2〜1.5 倍）、像の外側の光が入りません。一方、0次光の感度の較正（ρ01）は像全体の光量で決めています。そこでトラックごとに、飽和していない検出のうち明るいほうの半分（3 つ未満なら全部）で「25×25 画素の箱の光量 ÷ 開口の光量」の中央値を求め、補正係数 <code>ap_corr</code>（0.8〜3 に制限）として開口の光量に掛けます。明るいフレームで係数を決めるので、暗いフレームの雑音は開口の小ささで抑えたまま、像全体の光量にそろいます。試験した 3 ショットでは、補正係数の中央値は 1.06〜1.18、d0 は v3.6（箱）との比が中央値 0.99〜1.00（16–84 %：0.92〜1.04）でした。箱の値の中央値を <code>C0_box_med</code>、補正係数を <code>ap_corr</code> に出力します。<code>d0_flux</code> = box にすると、v3.6 までと同じく、中心の周り 25×25 画素（b = <code>abs_box_px</code> = 12）の和から半径 16–24 画素の輪の中央値を引いた値を使います。</p>
+<ul>
+  <li>箱の中に別の 0次光（中心が 2b 以内）があるフレームは使いません。</li>
+  <li>飽和した画素（<code>sat_level</code> = 250 以上）を含まないフレームの C0 の中央値を使います。全フレームが飽和しているときは飽和したフレームの中央値を使い、<code>d_phot_abs_lower</code> = 1（下限値）とします。使ったフレーム数が <code>n_phot_abs</code>、C0 の中央値が <code>C0_abs_med</code> です。</li>
+  <li><code>phot_mode</code> = psf のときは、楕円のモファット関数を当てはめた光量を使います。飽和した画素を除いて当てはめるので、中心が飽和した粒子でも光量が求まります（飽和画素が 30 を超えると下限値扱い）。<code>deblend_0th</code> をオンにすると、近くの粒子も同時に当てはめて使います。</li>
+</ul>
+<p><b>式</b>：半径 r、放射率 ε、温度 T の灰色の球が、カメラに C0 カウントを与えるとして、</p>
+<pre><code>C0 = κ0 · (t / F²) · ε · π r² · ∫ B(λ, T) Kn(λ) dλ     （λ = 380–1000 nm）
+d0 = 2 r = 2 √( C0 F² / t / (κ0 ε π ∫ B Kn dλ) )
+κ0 = ρ01 / (nm/px) × max K,   Kn = K / max K</code></pre>
+<div class="tbl"><table>
+<tr><th>記号</th><th>意味</th></tr>
+<tr><td>K(λ)</td><td>絶対較正：ターゲットの位置に置いたハロゲンランプの 1次光のカウント（1 行あたり）を、ランプの分光放射照度 [W m⁻² nm⁻¹] と t/F² で割ったもの。カメラとターゲットの距離はランプも同じ位置なので消える。v3.5.0 からは 2次光を補正したもの</td></tr>
+<tr><td>ρ01</td><td>同じ光源の 0次光のカウント ÷ 1次光（380–1000 nm）のカウントの和（回折格子の効率の比）。飽和していないランプの記録で測った 0.315</td></tr>
+<tr><td>B(λ, T)</td><td>黒体の分光放射輝度（プランクの式）</td></tr>
+<tr><td>t、F</td><td>露光時間（cine のヘッダ）と F 値（ショットごと、実験カタログ）</td></tr>
+<tr><td>ε</td><td>放射率（ターゲットの材料で決める。Al 合金 0.10、玄武岩・泥氷 0.90）</td></tr>
+</table></div>
+
+<h3>3. 1次光の絶対直径 d1</h3>
+<p>温度を当てはめたフレームのうち、誤差 10% 未満のもの（spec_loose のときは全部）で、幅を広げた帯（中心 ±8 画素）から 1次光を取り出し直し、次のように当てはめます。</p>
+<pre><code>S(λ) = prof(λ) · F² / t / K(λ) = ε · π r² · B(λ, T)
+S(λ) を G · B(λ, T) + C（C は一定の背景）で当てはめる（T は固定、480–900 nm、K が最大の 10% 以上の波長）
+d1 = 2 √( G / (ε π) )</code></pre>
+<p>フレームごとの d1 の中央値が <code>d_spec_abs_mm</code> です。温度が assumed の粒子には d1 は出ません。</p>
+
+<h3>4. 較正した直径 d_cal</h3>
+<p>d1 は温度が当てはまった粒子にしか出ないので、ショットごとの d0（または C0）と d1 の関係（14 節）で、すべての粒子の直径を 0次光から計算します（<code>d_cal_mm</code>）。</p>
+
+<h3>5. 相対的な測光サイズ d_photo</h3>
+<p>光度曲線の明るい半分の中央値（カウント/フレーム）から、L = カウント × fps × cal_photo / lum_eff、A = L / (ε σ T⁴)、d = 2√(A/π)（T は仮定温度）で計算する相対値です。サイズ分布タブ（10 節）の累積分布の形を見るためのもので、絶対値ではありません。</p>
+
+<h3>6. 直径の誤差と注意</h3>
+<ul>
+  <li><b>温度</b>：直径は温度にとても敏感です。0次光の波長域では d ∝ exp(hc / 2λkT) に近く、1,450 K と 1,370 K で 1.5 倍、2,000 K と 1,100 K では数十倍違います。仮定温度（assumed）の直径は桁の目安と考えてください（温度が決まった粒子の温度は Al で 1,160–1,670 K（16–84 %）に広がり、この範囲で直径は数倍変わります）。480–900 nm の当てはめで温度の誤差は 480–780 nm の約 1/3 になりました。</li>
+  <li><b>放射率</b>：d ∝ ε<sup>−1/2</sup>。ε が 2 倍違えば直径は 1.41 倍違います。表面だけが光っている、表面の一部だけが熱い、といった場合は、光っている面積の直径になります。</li>
+  <li><b>見かけの断面積</b>：直径は見かけの断面積から出すので、不規則な形の破片では同じ体積の球の直径より大きめです（Čapek et al. 2025 の破片形状で中央値 1.16 倍）。自転で断面積が変わるので、フレームの中央値を使っています。</li>
+  <li><b>飽和</b>：box で全フレームが飽和した粒子の d0 は下限値（<code>d_phot_abs_lower</code> = 1）。psf を使うと値が求まります。</li>
+  <li><b>重なり</b>：0次光の箱や 1次光の帯に他の粒子が重なったフレームは使いません（deblend をオンにすると分離して使います）。混雑したショットでは d0 が出ない粒子があります。</li>
+  <li><b>d0 と d1 の違い</b>：同じ温度を使うので、相関の一部は温度を共有していることによります。光量の関係（C0）は温度を使いません。</li>
+  <li><b>空間分解能</b>：1 px は 0.2–0.5 mm（実験による）。それより大きな破片は像が広がって写りますが、ESPER の直径は明るさから出すもので、像の広がりは使いません。</li>
+  <li>2403 の絶対較正は他の実験の 1/2〜1/3 で、絶対直径は参考値です。</li>
+</ul>
 
 <h2 id="cli"><span class="no">CLI</span>コマンドラインでの全自動解析</h2>
 <p>GUI を使わずに、アプリ本体をコマンドラインから実行できます（macOS のアプリ：<code>/Applications/ESPER.app/Contents/MacOS/ESPER</code>、Windows：インストール先の <code>ESPER-cli.exe</code>。以下では <code>ESPER</code> と書きます）。</p>
@@ -253,8 +380,13 @@ html { scroll-behavior: smooth; }
 ESPER --headless --shot 2510shot3 --out OUT --video         # 解析動画も
 ESPER --headless --shot 2503shot6 --out OUT --ref-response  # 参照感度曲線で
 ESPER --headless shot.cine --config cfg.json --wavecal wavecal.json --out OUT
+ESPER --headless --shot 2510shot3 --esper-all ROOT --all-outputs   # esper_all 形式＋追加出力すべて
+ESPER --headless shot.cine --target ice --name 2412shot8 --esper-all ROOT --sheets
 ESPER --shot 2510shot3                                      # GUI をショットを選んだ状態で起動
-#   --name NAME  --max-tracks N  --no-snapshots</code></pre>
+#   --name NAME  --max-tracks N  --no-snapshots
+#   追加出力（v3.7.0）：--sheets（トラックシート） --tumbling（タンブリング） --track-video（トラッキング動画）
+#                       --all-outputs（3 つとも） --esper-all ROOT（ROOT/&lt;分類&gt;/&lt;名前&gt;/ に保存）
+#                       --target al|basalt|ice（カタログにない動画で --esper-all を使うとき）</code></pre>
 <p>データフォルダは環境変数で指定できます（例：macOS <code>ESPER_DATA=/xxx/JAXA_impact ESPER --headless --shot 2510shot3 --out OUT</code>、Windows <code>set ESPER_DATA=X:\xxx\JAXA_impact</code> のあと <code>ESPER-cli.exe --headless …</code>）。</p>
 
 <h2 id="calib"><span class="no">DATA</span>同梱データ（実験ログ・感度曲線・較正）</h2>
@@ -267,6 +399,7 @@ ESPER --shot 2510shot3                                      # GUI をショッ�
 <tr><td><code>response/reference/</code></td><td>参照感度曲線（9 実験の中央値）、ばらつき、各曲線の判定 <code>check.csv</code>（ずれ dev &gt; 0.10 で要確認）</td></tr>
 <tr><td><code>calib/&lt;年月&gt;/wavecal.json</code></td><td>波長較正（Hg ランプ）：分散の開始位置・長さ、nm/px、1次光の向き</td></tr>
 <tr><td><code>calib/&lt;年月&gt;/abs_K.csv</code></td><td>絶対較正 K(λ)（ランプをターゲット位置に置いた 1次光の応答）</td></tr>
+<tr><td><code>response/response_&lt;年月&gt;_o2corr.csv</code>、<code>calib/&lt;年月&gt;/abs_K_o2corr.csv</code></td><td>2次光を補正した感度曲線と絶対較正（v3.5.0 から実験カタログが使うのはこちら）。元のファイルも残しています</td></tr>
 <tr><td><code>calib/campaigns.json</code></td><td>実験カタログ：カメラ距離・空間スケール・向き、ショットごとの日付・ターゲット・F 値・cine の場所</td></tr>
 </table></div>
 <div class="tbl"><table>
@@ -278,32 +411,36 @@ ESPER --shot 2510shot3                                      # GUI をショッ�
 <h2 id="out"><span class="no">OUT</span>出力ファイル</h2>
 <div class="tbl"><table>
 <tr><th>ファイル</th><th>中身</th></tr>
-<tr><td><code>&lt;名前&gt;_tracks.csv</code></td><td>1 トラック 1 行（49 列）。速度 <code>v_m_s</code>、自転周期 <code>P_rot_ms</code> と採否 <code>rot_ok</code>、温度 <code>T_med_K</code>・<code>T_abs_K</code>、直径 <code>d_phot_abs_mm</code>・<code>d_spec_abs_mm</code>・<code>d_cal_mm</code>、温度フィットのフレーム <code>spec_frames</code> など</td></tr>
+<tr><td><code>&lt;名前&gt;_tracks.csv</code></td><td>1 トラック 1 行。速度 <code>v_m_s</code>、自転周期 <code>P_rot_ms</code> と採否 <code>rot_ok</code>、温度 <code>T_med_K</code>・<code>T_abs_K</code>、直径 <code>d_phot_abs_mm</code>・<code>d_spec_abs_mm</code>・<code>d_cal_mm</code>、温度フィットのフレーム <code>spec_frames</code> など</td></tr>
 <tr><td><code>&lt;名前&gt;_meta.json</code></td><td>衝突フレーム、解析範囲、fps、露光、トリガー時刻、x ずれ、直径の関係式</td></tr>
 <tr><td><code>&lt;名前&gt;_config.json</code></td><td>使った設定のすべて</td></tr>
 <tr><td><code>&lt;名前&gt;_sizedist.csv</code></td><td>累積サイズ分布（静止光源を除く）</td></tr>
 <tr><td><code>&lt;名前&gt;_size_relation.png</code></td><td>0次光と1次光の直径の関係</td></tr>
 <tr><td><code>&lt;名前&gt;_snap/</code></td><td>スナップショット（overview.png、spec_&lt;番号&gt;.png、index.csv）</td></tr>
 <tr><td><code>&lt;名前&gt;_analysis.mp4</code></td><td>解析動画（ランク A、または <code>--video</code>）</td></tr>
+<tr><td><code>&lt;名前&gt;_lightcurves.npz</code></td><td>トラックごとの光度曲線とパワースペクトル（v3.7.0 から常に出力）</td></tr>
+<tr><td><code>&lt;名前&gt;_track_sheets/</code>、<code>&lt;名前&gt;_track_sheets.pdf</code></td><td>トラックシート（追加出力 2）</td></tr>
+<tr><td><code>&lt;名前&gt;_tumbling.csv</code>、<code>&lt;名前&gt;_tumbling.png</code></td><td>タンブリングの判定（追加出力 3）</td></tr>
+<tr><td><code>all_tracks_&lt;日付&gt;_&lt;ショット番号&gt;.mp4</code></td><td>トラッキング動画（追加出力 4）</td></tr>
+<tr><td><code>esper_all_tracks.csv</code>、<code>README.txt</code></td><td>esper_all 形式の出力フォルダの直下：全ショットの結果をまとめた表（追加出力 1）</td></tr>
 </table></div>
 
 <h2 id="caution"><span class="no">NOTE</span>注意点</h2>
 <ul>
   <li>絶対直径は温度にとても敏感です（d ∝ exp(hc/2λkT)。1,450 K と 1,370 K で 1.5 倍）。温度は 1,100–3,000 K の範囲のものだけを使います。</li>
-  <li>1,500 K 前後の破片の 1次光は、大部分が 650–1000 nm にあります（センサーの感度が 1000 nm で落ちるため、ピークは 820–860 nm）。温度フィットは 480–780 nm で行いますが、同じモデルで 800–1000 nm の実測もほぼ再現できることを確かめています。波長の割り当ての誤差は全体で約 −2 nm（実験ごとに −7〜+3 nm）で、温度への影響は数 % 以内です。</li>
+  <li>1,500 K 前後の破片の 1次光は、大部分が 650–1000 nm にあります（センサーの感度が 1000 nm で落ちるため、ピークは 820–860 nm）。温度フィットは 480–900 nm で行います（v3.5.0。v3.3 までは 480–780 nm）。回折格子の 2次光（λ/2 の光が λ の位置に来る）を Hg–Ar の記録で測り（435.8 nm の 2次光は 1次光の 0.375 倍、546.1 nm は 0.031 倍）、ハロゲンから作った感度曲線と絶対較正を補正しています（900 nm で 2–6 % 下がる）。長波長側を加えると温度の誤差は約 1/3 になり、480–780 nm で出ていた 3,000 K を超える外れ値もなくなります。0次光を探す範囲は設定「0次光領域を決める波長」（780 nm）で決めるので v3.3 と同じで、フレームの下端で切れたスペクトルは写っている端まで当てはめます。波長の割り当ての誤差は全体で約 −2 nm（実験ごとに −7〜+3 nm）で、温度への影響は数 % 以内です。</li>
   <li>感度曲線は約 385–996 nm の範囲で、読み込むときに約 10 nm ごとの点でなめらかにします。v3.1.0 まではなめらかにする点が粗く（約 25 nm ごと）、温度が約 1%（15 K 前後）高めに出ていました。v3.1.1 の結果は、温度が約 1% 低く、1次光から求めた絶対直径が約 6% 大きくなります。</li>
-  <li>放射率 ε はターゲットの材料で決めます（v3.2.0）：Al 合金 0.10、玄武岩 0.90。実験カタログにないショットや材料が未登録の実験では、設定タブの値（既定 0.2）を使います。直径は ε<sup>−1/2</sup> に比例するので、v3.1 までの ε = 0.2 と比べて、Al 合金の直径は 1.41 倍、玄武岩は 0.47 倍になります。温度・速度・自転は ε によりません。Al の値は液体アルミの測定（632.8 nm で 0.04）と Al の光学定数（480–830 nm で 0.08–0.13）、玄武岩の値は 0.85–1.2 µm の測定（約 0.95）と溶融時の低下から決めました。</li>
+  <li>放射率 ε はターゲットの材料で決めます（v3.2.0）：Al 合金 0.10、玄武岩 0.90。実験カタログにないショットや材料が未登録の実験では、設定タブの値（既定 0.2）を使います。直径は ε<sup>−1/2</sup> に比例するので、v3.1 までの ε = 0.2 と比べて、Al 合金の直径は 1.41 倍、玄武岩は 0.47 倍になります。温度・速度・自転は ε によりません。Al の値は液体アルミの測定（632.8 nm で 0.04）と Al の光学定数（480–830 nm で 0.08–0.13）、玄武岩の値は 0.85–1.2 µm の測定（約 0.95）と溶融時の低下から決めました。泥氷（月模擬砂 FJS と水の氷）のターゲットは、光っているのが玄武岩質の模擬砂なので玄武岩と同じ 0.90 です（v3.2.1）。</li>
+  <li>温度が求まらない粒子の直径には、ターゲットの材料ごとの仮定温度を使います：Al 1,330 K、玄武岩 1,410 K、泥氷 1,590 K（v3.5.0。480–900 nm の当てはめで温度が決まった粒子の温度の中央値）。v3.3 までは材料によらず 2,000 K で、実際より高いため、そうした粒子の直径は 4〜13 倍小さく出ていました。実験カタログにないショットは設定タブの値（既定 2,000 K）を使います。</li>
   <li>暗い光源や、1次光の帯に他の光源が重なるフレームでは、温度が 2,500–5,000 K に偏ります。温度は選別を通ったフレームだけで判断してください。</li>
   <li>自転周期は「1 回転で 2 回明るくなる」仮定です。形によっては変動周期そのものが自転周期のこともあります。</li>
   <li>0次光の d0 と 1次光の d1 は同じ温度を使うので、相関の一部は温度を共有していることによります。光量の関係（C0）は温度を使いません。</li>
   <li>解析の実行中は、再生とフレーム送りが止まります（同じファイルを読むため）。</li>
 </ul>
 <footer class="sub" style="margin-top:56px;padding-top:14px;border-top:1px solid var(--rule)">
-エスパー ESPER (Ejecta Spectro-Photometry analyzER) v3.2.0<br>
+エスパー ESPER (Ejecta Spectro-Photometry analyzER) v3.7.0<br>
 Copyright © 2026 Abe Laboratory, Department of Aerospace Engineering, Nihon University ・ 連絡先：Shinsuke Abe &lt;abe.shinsuke@nihon-u.ac.jp&gt;<br>
 All rights reserved. 本ソフトウェア（同梱の実験ログ・感度曲線・較正データ、本マニュアルを含む）の利用・複製・再配布・改変については連絡先にお問い合わせください。同梱しているほかのソフトウェアのライセンスは THIRD_PARTY_NOTICES.txt にあります。
 </footer>
 </main>
 </div>
-</body>
-</html>
