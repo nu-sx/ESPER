@@ -53,7 +53,7 @@ ESPER（Ejecta Spectro-Photometry analyzER）v3.7.0 ・ JAXA/ISAS 二段式軽�
 | OS | ファイル | 入れ方 |
 |---|---|---|
 | macOS | `ESPER-3.7.0-mac-arm64.dmg`（Apple シリコン）<br>`ESPER-3.7.0-mac-x86_64.dmg`（Intel） | dmg を開いて ESPER.app を「アプリケーション」へ。初回は右クリック →「開く」（署名なしのため） |
-| Windows | `ESPER-3.2.1-windows-setup.exe`<br>`ESPER-3.2.1-windows.zip` | インストーラを実行（zip なら展開して `ESPER.exe`）。「PC が保護されました」が出たら「詳細情報」→「実行」 |
+| Windows | `ESPER-3.7.0-windows-setup.exe`<br>`ESPER-3.7.0-windows.zip` | インストーラを実行（zip なら展開して `ESPER.exe`）。「PC が保護されました」が出たら「詳細情報」→「実行」 |
 
 アプリには、実験ログ（`JAXA衝突実験Log.xlsx`）、全実験の感度曲線（`response/`）、波長較正・絶対較正と実験カタログ（`calib/`）、このマニュアルが入っています。実験データ（cine）は入っていません。起動後、設定タブの ［データフォルダ…］ で、年月ごとのフォルダ（`202510/` など）がある場所を選んでください（例：`/xxx/JAXA_impact`。次回以降も記憶します）。メニュー「ヘルプ」から、このマニュアルとバージョン情報を開けます。
 
