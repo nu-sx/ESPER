@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ESPER 解析フロー</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal technical diagram for the lab, not for the paper
+   IDEA the lab's poster of the data path: one vertical route from video to tables, splitting into the parallel measurements
+   PICTURE the flowchart itself, full width, each station a panel naming the function, key settings and outputs
+   COLOUR white panels on pale ground, oxford blue band and route, magenta for the physical results; night #070f26
+   TYPE Red Hat Display + Red Hat Text with Noto Sans JP
+   LAYOUT title band; route below; at >=900px the four parallel branches sit in four columns, on a phone they stack */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#070f26);--panel:light-dark(#ffffff,#0f1d42);--ink:light-dark(#0b1630,#e8ecf6);--mute:light-dark(#4a5672,#a9b3cc);--line:light-dark(#c9d0e0,#2a3a66);--blue:light-dark(#0b1f4b,#8fb0ff);--band:#0b1f4b;--mag:light-dark(#c40e53,#ff5a92);--tint:light-dark(#eef1f8,#14254f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Red Hat Text","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:1.8rem}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,46px)/1.08 "Red Hat Display","Noto Sans JP",sans-serif;letter-spacing:-.02em;margin:0 0 .5rem}
+header p{margin:0;max-width:62em;color:#d5ddf0}
+header .note{margin-top:.6rem;font-size:13px;color:#aebbd9}
+main{padding-block:28px 56px}
+.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 60px;margin:0 auto;max-width:1240px}
+.step .n{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--blue);color:var(--panel);font:700 15px/32px "Red Hat Display",sans-serif;text-align:center}
+.step h2,.br h3{font:700 18px/1.3 "Red Hat Display","Noto Sans JP",sans-serif;margin:0 0 4px}
+.fn{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);overflow-wrap:anywhere}
+ul{margin:6px 0 0;padding-left:1.2em}
+li{margin:2px 0}
+.out{margin-top:8px;padding:6px 10px;border-left:3px solid var(--mag);background:var(--tint);border-radius:0 6px 6px 0}
+.out b{color:var(--mag)}
+.arrow{height:26px;max-width:1240px;margin:0 auto;position:relative}
+.arrow::before{content:"";position:absolute;left:29px;top:2px;bottom:8px;width:2px;background:var(--blue)}
+.arrow::after{content:"";position:absolute;left:24px;bottom:2px;border:6px solid transparent;border-top:8px solid var(--blue);border-bottom:0}
+.split{max-width:1240px;margin:0 auto;border:2px dashed var(--line);border-radius:12px;padding:14px}
+.split>.lab{font:700 14px/1.3 "Red Hat Display","Noto Sans JP",sans-serif;color:var(--blue);margin:0 0 10px}
+.cols{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.br{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column}
+.br .out{margin-top:auto}
+.br ul{margin-bottom:10px}
+.br.opt{border-top-style:dashed;opacity:.92}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:var(--tint);color:var(--mute);margin-left:6px;vertical-align:2px}
+.outs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:8px}
+.outs div{background:var(--tint);border-radius:6px;padding:8px 10px;font-size:14px}
+.outs code{font-size:13px;overflow-wrap:anywhere}
+.down{max-width:1240px;margin:28px auto 0;border-top:1px solid var(--line);padding-top:18px}
+.down h2{font:700 18px/1.3 "Red Hat Display","Noto Sans JP",sans-serif;margin:0 0 8px}
+.chain{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;font-size:14px}
+.chain span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.chain i{font-style:normal;color:var(--blue)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+footer{max-width:1240px;margin:22px auto 0;font-size:13px;color:var(--mute)}
+@media(max-width:1000px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.step{padding-left:52px}.step .n{left:10px}.arrow::before{left:25px}.arrow::after{left:20px}.split{padding:10px}}
+</style>
+</head>
+<body>
+
+<header class="pad"><div class="wrap">
+<h1>ESPER の解析フロー</h1>
+<p>高速度カメラ動画 1 本から、破片ごとの速度・自転周期・温度・直径を求めるまで。</p>
+</div></header>
+
+<main class="pad">
+
+<section class="step"><div class="n">1</div>
+<h2>入力と設定</h2>
+<div class="fn">catalog.shot_config → AnalysisConfig（67 項目）</div>
+<ul>
+<li>動画：Phantom の cine（10-bit）または mp4。0次光（破片の直接像）と 1次分光像が同じ視野に写る</li>
+<li>実験カタログ <code>calib/campaigns.json</code>：プリセット（当てはめ 480–900 nm、0次光の検出領域は 780 nm まで）、年度ごとの波長較正 wavecal.json、感度曲線 R(λ)（2次光補正版）、絶対較正 K(λ)</li>
+<li>ターゲットの材料ごとに放射率 ε と仮定温度：Al 0.10・1,330 K、玄武岩 0.90・1,410 K、泥氷 0.90・1,590 K（<code>core/emissivity.py</code>）</li>
+</ul>
+</section>
+<div class="arrow"></div>
+
+<section class="step"><div class="n">2</div>
+<h2>動画の準備</h2>
+<div class="fn">pipeline.analyze_video</div>
+<ul>
+<li>fps をヘッダから読む → 波長較正を適用 → 0次光の検出領域 zeroth_ymax を自動で決める</li>
+<li>衝突フレームを検出（明るさの跳ね上がり）→ 衝突 +5 フレームから、光る粒子がなくなるフレームまでを解析範囲にする</li>
+<li>1次光の x 方向のずれを実測（measure_xshift）</li>
+</ul>
+</section>
+<div class="arrow"></div>
+
+<section class="step"><div class="n">3</div>
+<h2>検出と追跡</h2>
+<div class="fn">detection.detect_sources → detection.link_tracks → batch.reverse_tracks</div>
+<ul>
+<li>毎フレーム、検出領域内で「中央値 + det_sigma × MAD」を超える連結成分を検出（面積・縦横比で選別、光量で重み付けした重心）</li>
+<li>等速で予測し最近傍でつなぐ（欠け 2 フレームまで）。短いトラックは捨てる</li>
+<li>左から右へ動くトラック（反射とみられる）は測らない</li>
+</ul>
+</section>
+<div class="arrow"></div>
+
+<section class="split">
+<p class="lab">4　一括解析：動画を 1 回読みながら、全トラックに次の処理を並行して行う（batch.batch_analyze）</p>
+<div class="cols">
+<div class="br">
+<h3>A　0次光の測光</h3>
+<div class="fn">photometry.aperture_profile / adaptive_finish</div>
+<ul>
+<li>トラックの先頭〜末尾の全フレームで測光（検出の欠けは位置を内挿）</li>
+<li>開口は 3 候補（RMS 半径の円・固定円・楕円）から周期ピークの S/N が最大のものを選ぶ</li>
+<li>隣の粒子の画素は開口と背景環から除く</li>
+</ul>
+<div class="out"><b>光度曲線</b>（→ B・D）</div>
+</div>
+<div class="br">
+<h3>B　速度と自転</h3>
+<div class="fn">lightcurve.translation_velocity / periodogram, batch.rotation_accept</div>
+<ul>
+<li>速度：位置の 1 次フィット</li>
+<li>光度曲線を内挿 → 3次トレンド除去 → Hann 窓 → FFT</li>
+<li>P_rot = 2 / f₁（1 回転で 2 山）。整数比でない第 2 ピーク → タンブリング</li>
+<li>採用：追跡中に 3 周期以上、P ≥ 4 フレーム</li>
+</ul>
+<div class="out"><b>v, P_rot, rot_label, rot_ok</b></div>
+</div>
+<div class="br">
+<h3>C　1次光の分光と温度</h3>
+<div class="fn">spectroscopy.extract_spectrum / fit_greybody</div>
+<ul>
+<li>候補の選別：混雑していない（隣と 1次帯が重ならない）、飽和なし、S/N</li>
+<li>S/N 上位 5 点で、counts / R(λ) = A·B<sub>λ</sub>(T) + C を 480–900 nm で当てはめ</li>
+<li>温度の出どころ：spec（誤差 &lt; 10 %）／ spec_loose（&lt; 20 %、2 点以上）／ assumed（材料ごとの仮定温度）。1,100–3,000 K の外は使わない</li>
+</ul>
+<div class="out"><b>T, T_err, T_src</b>（→ D）</div>
+</div>
+<div class="br">
+<h3>D　絶対直径</h3>
+<div class="fn">absolute（K(λ)：ハロゲン較正）</div>
+<ul>
+<li>d0：0次光の光量 C0（開口測光の値 × 開口補正 ap_corr、周囲に他の光源がないフレーム）と ε・T・K(λ) から</li>
+<li>d1：1次光のスペクトルから直接（±8 px の帯）</li>
+<li>d ∝ exp(hc/2λkT) なので温度に強く依存</li>
+</ul>
+<div class="out"><b>d_phot_abs_mm（d0）, d_spec_abs_mm（d1）</b></div>
+</div>
+</div>
+<p class="fn" style="margin:10px 0 0">任意：1次光だけのストリーク（0次光と対応しないもの）→ 温度と分光直径のみ（streaks.py、group = 1st_only）</p>
+</section>
+<div class="arrow"></div>
+
+<section class="step"><div class="n">5</div>
+<h2>静止光源の除外と直径の換算式</h2>
+<div class="fn">batch.flag_static → sizecal.best_relation / apply_relation</div>
+<ul>
+<li>移動量 3 px 未満、または 4 px 以内に 5 本以上のトラックが重なる光源（窓・縁の輝点）に static = 1</li>
+<li>ショットごとに、d1 と d0（または C0）の関係式をいくつかの形で当てはめ、相関の最もよいものを選ぶ → 全トラックの d_cal_mm</li>
+</ul>
+</section>
+<div class="arrow"></div>
+
+<section class="step"><div class="n">6</div>
+<h2>出力（ショットごと）</h2>
+<div class="fn">pipeline.analyze_video, core.reports.save_outputs</div>
+<div class="outs">
+<div><code>&lt;名前&gt;_tracks.csv</code><br>1 トラック 1 行（速度・自転・温度・d0・d1・d_cal など）</div>
+<div><code>&lt;名前&gt;_meta.json</code><br>衝突フレーム、解析範囲、fps、露光、x ずれ、q</div>
+<div><code>&lt;名前&gt;_sizedist.csv</code><br>累積サイズ分布 N(&gt;d) ∝ d<sup>−q</sup>（静止光源を除く）</div>
+<div><code>&lt;名前&gt;_lightcurves.npz</code><br>全トラックの光度曲線とパワースペクトル</div>
+<div><code>_size_relation.png</code>・<code>_snap/</code>・<code>_config.json</code><br>換算式の図、スナップショット、使った設定</div>
+<div>追加出力（指定時）<br>トラックシート PDF、タンブリング表・図、トラッキング動画</div>
+</div>
+</section>
+
+<section class="down">
+<h2>解析側（ejecta プロジェクト）での使い方</h2>
+<div class="chain">
+<span><code>run_all_mono.py</code> 全ショット一括</span><i>→</i>
+<span><code>results/esper_all/</code>（Al・玄武岩）・<code>esper_ice</code>・<code>esper_2311</code></span><i>→</i>
+<span><code>summarize_ejecta_all.py</code>・<code>size_relation_summary.py</code></span><i>→</i>
+<span><code>esper_rotation.py</code>（d0 と自転、rot_ok）</span><i>→</i>
+<span><code>lcdb_compare.py</code> → Fig. 3・4</span>
+</div>
+</section>
+</main>
+</body>
+</html>
